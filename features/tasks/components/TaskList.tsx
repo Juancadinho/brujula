@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, Trash2, Calendar } from 'lucide-react'
+import { Check, Trash2, Calendar, Pencil } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Task, TaskPriority } from '../types'
 import { toggleTaskStatus, deleteTask } from '../actions'
@@ -8,7 +8,7 @@ import { toggleTaskStatus, deleteTask } from '../actions'
 const PRIORITY: Record<TaskPriority, { label: string; className: string }> = {
   low: {
     label: 'Baja',
-    className: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+    className: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
   },
   medium: {
     label: 'Media',
@@ -27,7 +27,13 @@ function formatDate(dateStr: string): string {
   })
 }
 
-export function TaskList({ tasks }: { tasks: Task[] }) {
+export function TaskList({
+  tasks,
+  onEdit,
+}: {
+  tasks: Task[]
+  onEdit: (task: Task) => void
+}) {
   if (tasks.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed py-16 text-center">
@@ -111,15 +117,26 @@ export function TaskList({ tasks }: { tasks: Task[] }) {
             </div>
           </div>
 
-          <form action={deleteTask.bind(null, task.id)}>
+          <div className="flex shrink-0 items-center gap-1">
             <button
-              type="submit"
-              aria-label="Eliminar tarea"
-              className="shrink-0 text-muted-foreground transition-colors hover:text-destructive"
+              type="button"
+              aria-label="Editar tarea"
+              onClick={() => onEdit(task)}
+              className="text-muted-foreground transition-colors hover:text-foreground"
             >
-              <Trash2 className="size-4" />
+              <Pencil className="size-4" />
             </button>
-          </form>
+
+            <form action={deleteTask.bind(null, task.id)}>
+              <button
+                type="submit"
+                aria-label="Eliminar tarea"
+                className="text-muted-foreground transition-colors hover:text-destructive"
+              >
+                <Trash2 className="size-4" />
+              </button>
+            </form>
+          </div>
         </li>
       ))}
     </ul>
